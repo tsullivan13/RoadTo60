@@ -203,16 +203,18 @@ stepper(general, "Gear is stale after (levels)", L, TOP - 22, 3, 20, 1,
     function() return S().staleLevels end, function(v) S().staleLevels = v end, nil, GW)
 stepper(general, "Spell rank late after (levels)", L, TOP - 48, 0, 6, 1,
     function() return S().spellOverdue end, function(v) S().spellOverdue = v end, nil, GW)
-stepper(general, "Rings, neck, trinkets from level", L, TOP - 74, 10, 60, 5,
+stepper(general, "Rings, neck from level", L, TOP - 74, 10, 60, 5,
     function() return S().jewelryLevel end, function(v) S().jewelryLevel = v end, nil, GW)
-stepper(general, "Head, shoulders from level", L, TOP - 100, 10, 60, 1,
+stepper(general, "Trinkets from level", L, TOP - 100, 10, 60, 5,
+    function() return S().trinketLevel end, function(v) S().trinketLevel = v end, nil, GW)
+stepper(general, "Head, shoulders from level", L, TOP - 126, 10, 60, 1,
     function() return S().headLevel end, function(v) S().headLevel = v end, nil, GW)
-note(general, "Empty slots phase in over 5 levels from there.", L + 4, TOP - 126, 260)
+note(general, "Empty slots phase in over 5 levels from there. The second trinket counts 10 levels after the first.", L + 4, TOP - 152, 262)
 -- (The gold curve stays a saved setting but isn't shown: its default is tuned.)
 
-heading(general, "Gold goals", L, TOP - 152)
+heading(general, "Gold goals", L, TOP - 190)
 for i = 1, 2 do
-    local y = TOP - 174 - (i - 1) * 26
+    local y = TOP - 212 - (i - 1) * 26
     local t = general:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     t:SetPoint("TOPLEFT", L, y - 4)
     t:SetText("Level")
@@ -240,7 +242,7 @@ for i = 1, 2 do
         end
     end)
 end
-note(general, "More goals: /r60 goal <level> <gold> <label>", L, TOP - 230)
+note(general, "More goals: /r60 goal <level> <gold> <label>", L, TOP - 268)
 
 heading(general, "Alerts", R, TOP)
 local ALERTS = {

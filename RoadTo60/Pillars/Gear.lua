@@ -2,7 +2,8 @@
 local _, ns = ...
 
 -- core = counts when empty, from level `from` (head/shoulder drops are rare early);
--- jewelry = only after settings.jewelryLevel
+-- jewelry = only after settings.jewelryLevel (rings, neck);
+-- trinket = only after settings.trinketLevel, the second one TRINKET2_LATER levels after that
 ns.GEAR_SLOTS = {
     -- late = from settings.headLevel: helmets and shoulders rarely drop until the mid 20s
     { id = 1,  name = "Head",      core = true, late = true },
@@ -17,8 +18,8 @@ ns.GEAR_SLOTS = {
     { id = 8,  name = "Feet",      core = true, from = 5 },
     { id = 11, name = "Ring 1",    jewelry = true },
     { id = 12, name = "Ring 2",    jewelry = true },
-    { id = 13, name = "Trinket 1", jewelry = true },
-    { id = 14, name = "Trinket 2", jewelry = true },
+    { id = 13, name = "Trinket 1", trinket = 1 },
+    { id = 14, name = "Trinket 2", trinket = 2 },
     { id = 16, name = "Main hand", core = true },
     { id = 17, name = "Off hand" },  -- may be empty with a two-hander
     { id = 18, name = "Ranged" },
@@ -117,6 +118,8 @@ local SPREAD = 4.5
 -- An empty slot phases in over this many levels from the level it starts counting
 -- (20% a level), so reaching that level is a nudge, not a sudden drop
 local EMPTY_RAMP = 5
+-- Trinkets are rare drops until late; a second one takes longer still
+local TRINKET2_LATER = 10
 
 -- Priests, Mages and Warlocks lean on a wand while leveling: their ranged slot is
 -- graded nearly like a weapon (settings: classChecks.wand) and counts from WAND_FROM
@@ -162,7 +165,9 @@ function Gear:Evaluate()
         local label = slotLabel(s, class)
         if not info then
             local from = s.core and (s.late and ns.settings.headLevel or s.from or 1)
-                or (s.jewelry and ns.settings.jewelryLevel) or nil
+                or (s.jewelry and ns.settings.jewelryLevel)
+                or (s.trinket and (ns.settings.trinketLevel or 45) + (s.trinket == 2 and TRINKET2_LATER or 0))
+                or nil
             if class == "HUNTER" and s.name == "Ranged" then from = 1 end
             if s.name == "Ranged" and usesWand(class) then from = WAND_FROM end
             if from and level >= from then

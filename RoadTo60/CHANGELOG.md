@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+- **Trinkets count later:** an empty trinket slot now counts from level 45 and the second
+  from 55 (was 25 for both, alongside rings and neck). Trinkets are rare until late, so
+  they get their own setting under Settings > General.
+
 ## 1.2.0
 Class checks. Each can be switched off: the Pet pillar in Settings > Pillars, the others
 under Settings > General > Class checks.

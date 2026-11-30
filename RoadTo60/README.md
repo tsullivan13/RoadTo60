@@ -34,8 +34,10 @@ Works best alongside two optional addons it reads data from (if installed):
 - **Gear**: each slot's "level" is its required level (or item level − 5 if none), plus
   3/6/9 levels for green/blue/epic quality. Each slot scores 100 within 4 levels, 75 at 8
   (stale), then −6 a level. Slots are weighted by impact (weapon ×2, big armor ×1, small
-  pieces ×0.6, jewelry ×0.4; Hunters' ranged weapon ×2). Empty armor/weapon slots count;
-  neck/rings/trinkets count from level 25. One stale chest ≈ B, a stale weapon ≈ C. From level 8, empty bag slots and bags well
+  pieces ×0.6, jewelry ×0.4; Hunters' ranged weapon ×2; Priest/Mage/Warlock wand ×1.5).
+  Empty armor/weapon slots count; head/shoulders from level 25, neck/rings from 25, the first
+  trinket from 45 and the second from 55 (all adjustable), each phasing in over 5 levels.
+  One stale chest ≈ B, a stale weapon ≈ C. From level 8, empty bag slots and bags well
   below the size your level can easily get (6 → 14 slots by level 50) cost up to 20 points.
 - **Gold**: graded from level 20; projects your gold at the next goal's level from your
   savings so far. Score = projected ÷ goal cost. Default goals are riding + mount: 100g at

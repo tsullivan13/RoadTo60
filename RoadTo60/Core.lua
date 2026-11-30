@@ -2,7 +2,7 @@
 local ADDON, ns = ...
 _G.RoadTo60 = ns
 
-ns.version = "1.2.0"
+ns.version = "1.2.1"
 
 ---------------------------------------------------------------------------
 -- Defaults (account-wide settings live in RoadTo60DB.settings)
@@ -10,7 +10,8 @@ ns.version = "1.2.0"
 ns.defaults = {
     settings = {
         staleLevels    = 8,      -- gear slot older than this many levels = stale
-        jewelryLevel   = 25,     -- empty neck/ring/trinket only counts after this level
+        jewelryLevel   = 25,     -- empty neck/rings only count after this level
+        trinketLevel   = 45,     -- empty trinket 1 counts after this level (trinket 2: 10 later)
         headLevel      = 25,     -- empty head/shoulders only count after this level
         hideInCombat   = true,   -- hide the dashboard while in combat
         spellOverdue   = 4,      -- trainable rank this many levels late = overdue (about one trainer trip)

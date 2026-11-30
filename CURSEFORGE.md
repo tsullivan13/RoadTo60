@@ -2,8 +2,8 @@
 
 **Name:** Road to 60
 **Game version:** WoW Forever (Interface 16001)
-**Version / release type:** 1.2.0 · Release
-**Changelog for the file:** the 1.2.0 section of `RoadTo60/CHANGELOG.md`
+**Version / release type:** 1.2.1 · Release
+**Changelog for the file:** the 1.2.1 section of `RoadTo60/CHANGELOG.md`
 **Category suggestion:** Quests & Leveling
 **Optional dependencies to link:** LevelUpInfo, ForeverDungeonJournal
 **Summary (one line):** At any level, see whether you're prepared for the road to 60, and what to fix next.

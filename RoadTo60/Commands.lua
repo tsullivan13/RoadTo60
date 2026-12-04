@@ -120,7 +120,7 @@ commands.quests = function()
         ns:Print(string.format("%d/%d quests", #log.quests, log.max))
         for _, q in ipairs(log.quests) do
             ns:Print(string.format("  [%d] %s — %s%s%s%s  (id %d, %s)", q.level, q.title,
-                q.complete and "ready" or "open", q.gray and ", gray" or "", q.red and ", red" or "",
+                q.complete and "ready" or (q.deliver and "deliver" or "open"), q.gray and ", gray" or "", q.red and ", red" or "",
                 q.group and ", group" or "", q.id, tostring(q.zone)))
         end
     end)

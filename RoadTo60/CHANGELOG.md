@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+- **Quest grade fix:** delivery and talk-to quests (no objectives, such as "deliver this
+  letter") no longer count as ready to turn in. The game reports them complete the moment
+  you accept them, so they were wrongly lowering the Quests grade. They now count as
+  quests you can work on, and `/r60 quests` lists them as "deliver".
+
 ## 1.3.0
 - **Legacy is graded:** the Legacy pillar now reads your Legacy Points and grades on how
   many are waiting to be spent (each unspent point costs 20). Its detail line shows your

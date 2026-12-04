@@ -24,8 +24,18 @@ local function maxQuests()
     return 20
 end
 
+-- A quest with no objectives (deliver a letter, go talk to someone) reports complete
+-- from the moment it's accepted. It isn't backlog: you still have to travel to turn it in.
+local function hasObjectives(questID)
+    if not (C_QuestLog and C_QuestLog.GetQuestObjectives) then return true end
+    local ok, objs = pcall(C_QuestLog.GetQuestObjectives, questID)
+    if not ok then return true end
+    return type(objs) == "table" and #objs > 0
+end
+
 -- Returns { quests = {...}, max = n } where each quest is
--- { id, title, level, zone, complete, gray, red, group }
+-- { id, title, level, zone, complete, deliver, gray, red, group }
+-- complete = objectives done, ready to hand in; deliver = no objectives, just go to the NPC
 function ns.ReadQuestLog()
     local out = { quests = {}, max = maxQuests() }
     if not (C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo) then return out end
@@ -41,9 +51,11 @@ function ns.ReadQuestLog()
             elseif not info.isHidden and info.questID then
                 local qlevel = info.level or level
                 local complete = C_QuestLog.IsComplete and C_QuestLog.IsComplete(info.questID) or false
+                local deliver = false
+                if complete and not hasObjectives(info.questID) then complete, deliver = false, true end
                 out.quests[#out.quests + 1] = {
                     id = info.questID, title = info.title or "?", level = qlevel, zone = zone,
-                    complete = complete and true or false,
+                    complete = complete and true or false, deliver = deliver,
                     gray = not info.isScaling and (level - qlevel) > range,
                     red = qlevel >= level + 5,
                     group = (info.suggestedGroup or 0) > 1,

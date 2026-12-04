@@ -2,7 +2,7 @@
 local ADDON, ns = ...
 _G.RoadTo60 = ns
 
-ns.version = "1.3.0"
+ns.version = "1.3.1"
 
 ---------------------------------------------------------------------------
 -- Defaults (account-wide settings live in RoadTo60DB.settings)

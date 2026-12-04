@@ -38,7 +38,7 @@ local DEBUG = {
     { "dungeons", "every dungeon: level range, quests, runs" },
     { "supplies", "food, drink, potions, bandages and class supplies in your bags" },
     { "talents", "raw talent-point data (to check the unspent count)" },
-    { "legacy", "scan for Forever's Legacy System data" },
+    { "legacy", "scan for Forever's Legacy System data (legacy trace / legacy stop: record its API calls)" },
 }
 commands.supplies = function()
     ns:Capture("supplies", function()
@@ -161,10 +161,14 @@ end
 commands.settings = function() ns:ToggleSettings() end
 commands.config, commands.options = commands.settings, commands.settings
 commands.share = function(args) ns:Share(args) end
-commands.legacy = function()
+commands.legacy = function(args)
+    local sub = (args or ""):lower()
+    if sub == "trace" then return ns:StartLegacyTrace() end
+    if sub == "stop" then return ns:StopLegacyTrace() end
     local found = ns:ScanLegacy()
-    ns:Print(string.format("Legacy scan: %d entries found — saved to disk, /reload so I can read them.", #found))
-    for i = 1, math.min(8, #found) do print("  " .. found[i]) end
+    local dumped = ns:DumpLegacy()
+    ns:Print(string.format("Legacy scan: %d names, %d table entries — saved to disk, /reload so I can read them.", #found, #dumped))
+    ns:Print("For the real data: /r60 legacy trace, click through the Legacy window, then /r60 legacy stop.")
     ns:Refresh()
 end
 commands.records = function() ns:ShowDashboardPage("progress") end

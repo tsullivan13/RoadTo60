@@ -91,9 +91,9 @@ Works best alongside two optional addons it reads data from (if installed):
   on Gold". The Records tab shows how the ghost looked at your next checkpoint.
 - **Share**: `/r60 share` posts one line to raid, party or guild (whichever you're in),
   or `/r60 share say`. Example: "[Road to 60] Lv 30 checkpoint: B (Gear A, Spells A, …)".
-- **Legacy**: no addon API for Forever's Legacy System is documented yet.
-  `/r60 legacy` scans the client for anything Legacy-related and saves it, so the
-  pillar can be wired to the real data.
+- **Legacy**: graded on unspent Legacy Points (each unspent point costs 20), with your
+  Legacy Track level and next reward in the detail line. `/r60 legacy trace` records the
+  Legacy window's API calls, in case Forever changes how it reads them.
 
 ## Layout
 

@@ -42,7 +42,7 @@ Forever reworked the classes and most quests, so Road to 60 doesn't ship a fixed
 ### Stays out of your way
 Nothing shows during combat, and alerts wait until you're out of it. Every alert can be muted, every threshold tuned in `/r60 settings`, and any pillar you don't care about hidden (right-click its pip) or weighted down.
 
-Lay the pip bar out as a row or a column, put the next step on any side, scale it, add grade letters to the pips, or let it fade while everything is green. Prefer it elsewhere? Turn on the minimap button, or show your grade in Titan Panel, ChocolateBar or another LibDataBroker display.
+Lay the pip bar out as a row or a column, put the next step on any side, scale it, show or hide the grade letter on each pip, or let it fade while everything is green. Prefer it elsewhere? Turn on the minimap button, or show your grade in Titan Panel, ChocolateBar or another LibDataBroker display.
 
 ### Good to know
 - Made for the English client. Some checks read item and quest text (food vs. drink, healing potions, the Drakefire Amulet), so other languages may miss them.

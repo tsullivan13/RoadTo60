@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+- **Legacy is graded:** the Legacy pillar now reads your Legacy Points and grades on how
+  many are waiting to be spent (each unspent point costs 20). Its detail line shows your
+  Legacy Track level and the next reward. Before this it stayed gray at every level.
+- **Grade letters on by default:** each pip now shows its grade letter as well as its
+  color. This also switches them on for existing installs; turn them off under
+  Settings > Display ("Grade letter on each pip").
+- `/r60 legacy trace` records the Legacy window's API calls, in case Forever changes how
+  the Legacy System is read.
+
 ## 1.2.1
 - **Trinkets count later:** an empty trinket slot now counts from level 45 and the second
   from 55 (was 25 for both, alongside rings and neck). Trinkets are rare until late, so

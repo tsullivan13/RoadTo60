@@ -1,8 +1,8 @@
--- Road to 60: core — events, storage, pillar registry, grading.
+-- Road to 60: core â€” events, storage, pillar registry, grading.
 local ADDON, ns = ...
 _G.RoadTo60 = ns
 
-ns.version = "1.2.1"
+ns.version = "1.3.0"
 
 ---------------------------------------------------------------------------
 -- Defaults (account-wide settings live in RoadTo60DB.settings)
@@ -55,7 +55,7 @@ ns.defaults = {
         pipBar = { point = "TOP", x = 0, y = -120, shown = true, locked = false,
                    orientation = "horizontal", nextStepSide = "below",
                    nextStepBox = true, nextStepWidth = 320,
-                   scale = 100, pipSize = 14, letters = false, fade = false, fadeAlpha = 35 },
+                   scale = 100, pipSize = 14, letters = true, fade = false, fadeAlpha = 35 },
     },
     learned = {},   -- learned spell tables per class (M2)
     runs    = {},   -- past runs for ghost comparison (M5)
@@ -111,7 +111,7 @@ function ns:Capture(name, fn)
     ns.db.log = ns.db.log or {}
     ns.db.log[name] = { when = date("%Y-%m-%d %H:%M:%S"), lines = ns.capture }
     ns.capture = nil
-    DEFAULT_CHAT_FRAME:AddMessage(ns.PREFIX .. "|cff888888saved to disk — type /reload so it's written.|r")
+    DEFAULT_CHAT_FRAME:AddMessage(ns.PREFIX .. "|cff888888saved to disk â€” type /reload so it's written.|r")
 end
 
 -- Run fn safely: on error, log it to disk, say so in chat, and keep going.
@@ -119,7 +119,7 @@ function ns:Safe(where, fn, ...)
     local ok, err = pcall(fn, ...)
     if not ok then
         ns:LogError(where .. ": " .. tostring(err))
-        ns:Print("|cffff3333error in " .. where .. "|r — saved for debugging: " .. tostring(err))
+        ns:Print("|cffff3333error in " .. where .. "|r â€” saved for debugging: " .. tostring(err))
     end
     return ok
 end
@@ -345,7 +345,7 @@ end
 
 -- Back to defaults (settings only; history, cards and records are kept)
 function ns:ResetSettings()
-    RoadTo60DB.settings = { schema = 3 }  -- defaults are already current
+    RoadTo60DB.settings = { schema = 4 }  -- defaults are already current
     applyDefaults(RoadTo60DB.settings, ns.defaults.settings)
     ns.settings = RoadTo60DB.settings
 end
@@ -386,13 +386,19 @@ function ns:MigrateSettings()
         if s.spellOverdue == 2 then s.spellOverdue = 4 end
         s.schema = 3
     end
+    if s.schema < 4 then
+        -- v1.3.0: grade letters on the pips by default. The old default was off, so a
+        -- saved "off" can't be told from a chosen one; it's one click to turn back off.
+        if s.pipBar and s.pipBar.letters == false then s.pipBar.letters = true end
+        s.schema = 4
+    end
 end
 
 ns:On("PLAYER_LOGIN", function()
     ns.ready = true
     -- Which version is actually running (handy after a /reload)
     ns.db.loaded = { version = ns.version, at = date("%Y-%m-%d %H:%M:%S") }
-    DEFAULT_CHAT_FRAME:AddMessage(ns.PREFIX .. "|cff888888v" .. ns.version .. " loaded — /r60|r")
+    DEFAULT_CHAT_FRAME:AddMessage(ns.PREFIX .. "|cff888888v" .. ns.version .. " loaded â€” /r60|r")
     ns.session = { startMoney = GetMoney(), startTime = GetTime() }
     -- Record money at current level if we have nothing for it yet
     local lvl = UnitLevel("player")

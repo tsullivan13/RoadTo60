@@ -73,6 +73,8 @@ end
 ---------------------------------------------------------------------------
 local function rememberZone()
     if not ns.char then return end
+    -- Flying over a zone isn't being there: a flight path would reset the hearthstone check
+    if UnitOnTaxi and UnitOnTaxi("player") then return end
     ns.char.zoneSeen = ns.char.zoneSeen or {}
     ns.char.townZone = ns.char.townZone or {}
     local zone = GetZoneText and GetZoneText()
@@ -84,6 +86,7 @@ end
 ns:On("ZONE_CHANGED_NEW_AREA", rememberZone)
 ns:On("ZONE_CHANGED", rememberZone)
 ns:On("ZONE_CHANGED_INDOORS", rememberZone)
+ns:On("PLAYER_CONTROL_GAINED", function() C_Timer.After(0.5, rememberZone) end)  -- landed from a flight
 ns:On("PLAYER_LEVEL_UP", function() C_Timer.After(0.5, rememberZone) end)
 ns:Listen("LOGIN", rememberZone)
 

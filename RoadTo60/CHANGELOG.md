@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.2
+- **Spells: no more vendor-trash weapons.** A grey or white weapon in your bags no longer
+  counts as one you need a weapon skill for. Only uncommon or better weapons in your bags
+  count; equipped weapons always do.
+- **Supplies: flight paths no longer reset the hearthstone check.** Zones you fly over on a
+  flight path no longer count as visited, so the "hearthstone set somewhere you've left"
+  check is accurate. The zone you land in is recorded when you arrive.
+
 ## 1.3.1
 - **Quest grade fix:** delivery and talk-to quests (no objectives, such as "deliver this
   letter") no longer count as ready to turn in. The game reports them complete the moment

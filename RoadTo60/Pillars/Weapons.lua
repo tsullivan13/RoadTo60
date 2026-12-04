@@ -73,7 +73,10 @@ local function skillForItem(link)
     return SUBCLASS_SKILL[subclassID], name
 end
 
--- Weapons you carry or wear: equipped weapon slots and bags
+-- Weapons you carry or wear: equipped weapon slots and bags. A bag weapon only counts
+-- if it's uncommon or better: grey and white weapons in bags are almost always loot
+-- on its way to a vendor, not something you mean to wield.
+local KEEP_QUALITY = 2
 local function carriedWeapons()
     local out = {}
     for _, slot in ipairs({ 16, 17, 18 }) do
@@ -84,7 +87,9 @@ local function carriedWeapons()
         for bag = 0, (NUM_BAG_SLOTS or 4) do
             for slot = 1, C_Container.GetContainerNumSlots(bag) do
                 local info = C_Container.GetContainerItemInfo(bag, slot)
-                if info and info.hyperlink then out[#out + 1] = { link = info.hyperlink } end
+                if info and info.hyperlink and (info.quality or 0) >= KEEP_QUALITY then
+                    out[#out + 1] = { link = info.hyperlink }
+                end
             end
         end
     end

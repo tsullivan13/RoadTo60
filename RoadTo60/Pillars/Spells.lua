@@ -59,6 +59,87 @@ function ns.IsSpellKnownByID(id)
     return false
 end
 
+---------------------------------------------------------------------------
+-- Pet-trainer skills (Hunters): learned to teach your pet, so they never show in
+-- your own spellbook or on your bars. Known ranks are read from the pet's
+-- spellbook and from the Beast Training window, and remembered per character.
+---------------------------------------------------------------------------
+local petSkillNames
+local function isPetSkill(name)
+    if not petSkillNames then
+        petSkillNames = {}
+        for _, n in ipairs(ns.L and ns.L.petSkills or {}) do petSkillNames[n] = true end
+    end
+    return name ~= nil and petSkillNames[name] == true
+end
+ns.IsPetSkill = isPetSkill
+
+local function rankNumber(rank)
+    return tonumber(type(rank) == "string" and rank:match("(%d+)") or nil) or 1
+end
+
+local function rememberPetSkill(name, rank)
+    if not ns.char or not isPetSkill(name) then return end
+    ns.char.petSkills = ns.char.petSkills or {}
+    local n = rankNumber(rank)
+    if (ns.char.petSkills[name] or 0) < n then ns.char.petSkills[name] = n end
+end
+
+-- The pet's spellbook: whatever it knows, you learned at least that rank
+local function readPetSpellbook()
+    local book = C_SpellBook and C_SpellBook.GetSpellBookItemName and Enum and Enum.SpellBookSpellBank
+    local count = HasPetSpells and select(1, HasPetSpells())
+    if type(count) ~= "number" then return end
+    for i = 1, count do
+        local ok, name, rank
+        if book and Enum.SpellBookSpellBank.Pet then
+            ok, name, rank = pcall(C_SpellBook.GetSpellBookItemName, i, Enum.SpellBookSpellBank.Pet)
+        elseif GetSpellBookItemName then
+            ok, name, rank = pcall(GetSpellBookItemName, i, BOOKTYPE_PET or "pet")
+        elseif GetSpellName then
+            ok, name, rank = pcall(GetSpellName, i, BOOKTYPE_PET or "pet")
+        end
+        if ok and name then rememberPetSkill(name, rank) end
+    end
+end
+
+-- Beast Training (a craft window in Classic): every skill you can teach, with rank
+local function readBeastTraining()
+    if not (GetNumCrafts and GetCraftInfo) then return end
+    local okN, n = pcall(GetNumCrafts)
+    if not okN or type(n) ~= "number" then return end
+    for i = 1, n do
+        local ok, name, rank, kind = pcall(GetCraftInfo, i)
+        if ok and name and kind ~= "header" then rememberPetSkill(name, rank) end
+    end
+end
+
+function ns.PetSkillKnown(id, name, rank)
+    if IsSpellKnown and select(2, pcall(IsSpellKnown, id, true)) == true then return true end
+    local known = ns.char and ns.char.petSkills and ns.char.petSkills[name]
+    return known ~= nil and known >= rankNumber(rank)
+end
+
+-- Passive spells never go on a bar, so the "not on your bars" check skips them
+local function isPassive(id)
+    if C_Spell and C_Spell.IsSpellPassive then
+        local ok, p = pcall(C_Spell.IsSpellPassive, id)
+        if ok and p ~= nil then return p == true end
+    end
+    if IsPassiveSpell then
+        local ok, p = pcall(IsPassiveSpell, id)
+        if ok then return p == true or p == 1 end
+    end
+    return false
+end
+
+for _, ev in ipairs({ "PET_BAR_UPDATE", "UNIT_PET", "SPELLS_CHANGED", "PET_UI_UPDATE" }) do
+    ns:On(ev, function() pcall(readPetSpellbook); ns:RequestRefresh() end)
+end
+for _, ev in ipairs({ "CRAFT_SHOW", "CRAFT_UPDATE" }) do
+    ns:On(ev, function() pcall(readBeastTraining); ns:RequestRefresh() end)
+end
+
 local function classTable()
     local _, class = UnitClass("player")
     ns.db.learned[class] = ns.db.learned[class] or {}
@@ -255,8 +336,9 @@ function ns.SpellStatus()
         if not myRaceScanned or e.races[race] then
             if not e.name then e.name = spellName(id) end
             if not e.name then e.name = "Spell " .. id end  -- data not loaded yet
-            local known = ns.IsSpellKnownByID(id)
-            entries[#entries + 1] = { id = id, e = e, known = known }
+            local pet = isPetSkill(e.name)
+            local known = ns.IsSpellKnownByID(id) or (pet and ns.PetSkillKnown(id, e.name, e.rank))
+            entries[#entries + 1] = { id = id, e = e, known = known, pet = pet }
             if known and (knownTop[e.name] or 0) < e.level then knownTop[e.name] = e.level end
         end
     end
@@ -265,10 +347,11 @@ function ns.SpellStatus()
     for _, x in ipairs(entries) do
         local e = x.e
         if not x.known and (knownTop[e.name] or 0) < e.level then
+            local s = { id = x.id, name = e.name, rank = e.rank, level = e.level, cost = e.cost, pet = x.pet }
             if e.level <= level then
-                waiting[#waiting + 1] = { id = x.id, name = e.name, rank = e.rank, level = e.level, cost = e.cost }
+                waiting[#waiting + 1] = s
             else
-                upcoming[#upcoming + 1] = { id = x.id, name = e.name, rank = e.rank, level = e.level, cost = e.cost }
+                upcoming[#upcoming + 1] = s
             end
         end
     end
@@ -323,7 +406,8 @@ function Spells:Evaluate()
         local late = level - s.level
         cost = cost + s.cost
         -- A rank of a spell you use (on your action bars) counts fully; others count half
-        s.used = not bars or bars[s.name] or false
+        -- Pet skills and passives can't go on your bars, so they always count fully
+        s.used = not bars or s.pet or bars[s.name] or isPassive(s.id) or false
         local w = s.used and 1 or 0.5
         if late > limit then
             overdue = overdue + 1
@@ -350,7 +434,8 @@ function Spells:Evaluate()
             score = math.max(0, math.floor(100 - s.penalty * 3 + 0.5)),
             note = string.format("available since %d · %s%s%s · -%d", s.level, ns.FormatMoney(s.cost),
                 late > limit and string.format(" · %d levels late", late) or "",
-                s.used and "" or " · not on your bars", math.floor(s.penalty + 0.5)),
+                s.pet and " · pet trainer" or (s.used and "" or " · not on your bars"),
+                math.floor(s.penalty + 0.5)),
         }
     end
     for i = 1, math.min(4, #upcoming) do

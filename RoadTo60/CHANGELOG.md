@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.3
+- **Spells: Hunter pet-trainer skills fixed.** Great Stamina, Natural Armor, Growl and the
+  pet resistances are now recognised as learned. They're read from your pet's spellbook
+  and from the Beast Training window (open it once to record every rank you know).
+  They're no longer marked "not on your bars", since they can never go there. Passive
+  spells in general are now left out of that check as well.
+
 ## 1.3.2
 - **Spells: no more vendor-trash weapons.** A grey or white weapon in your bags no longer
   counts as one you need a weapon skill for. Only uncommon or better weapons in your bags

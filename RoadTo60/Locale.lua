@@ -16,6 +16,12 @@ local L = {
     poison      = "poison",
     -- Onyxia attunement item (matched by ID first; the name is a fallback)
     drakefireAmulet = "Drakefire Amulet",
+    -- Skills a Hunter learns at a pet trainer to teach their pet (exact spell names)
+    petSkills = {
+        "Great Stamina", "Natural Armor", "Growl",
+        "Arcane Resistance", "Fire Resistance", "Frost Resistance",
+        "Nature Resistance", "Shadow Resistance",
+    },
 }
 
 local locale = GetLocale and GetLocale() or "enUS"
